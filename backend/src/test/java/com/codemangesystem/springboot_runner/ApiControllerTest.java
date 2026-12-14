@@ -16,6 +16,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -436,7 +437,7 @@ public class ApiControllerTest {
   @DisplayName("測試 deleteUser api")
   public void testDeleteUserSuccess() throws Exception {
     when(userService.deleteUserById(1L)).thenReturn(true);
-    mockMvc.perform(post("/api/deleteUser").with(ADMIN).param("userId", String.valueOf(1L)))
+    mockMvc.perform(delete("/api/deleteUser").with(ADMIN).param("userId", String.valueOf(1L)))
         .andExpect(status().isOk())
         .andExpect(content().string("true"));
   }
@@ -445,8 +446,8 @@ public class ApiControllerTest {
   @DisplayName("測試 deleteUser api")
   public void testDeleteUserFailed() throws Exception {
     when(userService.deleteUserById(1L)).thenReturn(false);
-    mockMvc.perform(post("/api/deleteUser").with(ADMIN).param("userId", String.valueOf(1L)))
-        .andExpect(status().isOk())
+    mockMvc.perform(delete("/api/deleteUser").with(ADMIN).param("userId", String.valueOf(1L)))
+        .andExpect(status().isNotFound())
         .andExpect(content().string("false"));
   }
 

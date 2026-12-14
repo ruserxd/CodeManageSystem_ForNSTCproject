@@ -15,14 +15,14 @@ function UserPage({ onLogout }) {
 	const [trigger, setTriggerImport] = useState(0);
 
 	if (!cookies.user) {
-		return <Navigate to="/login" replace />;
+		return <Navigate to="/Login" replace />;
 	}
 
 	const isDemo = cookies.user.userAuthority === 'DEMO';
 
 	const handleSubmit = () => {
 		onLogout();
-		navigate('/login');
+		navigate('/Login');
 	};
 
 	const counterCloneSuccess = () => {

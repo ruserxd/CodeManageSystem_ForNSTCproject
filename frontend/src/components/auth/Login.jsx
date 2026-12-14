@@ -37,8 +37,14 @@ const Login = ({ onLogin }) => {
 			console.log('登入 ' + JSON.stringify(result.data.myUser));
 			handleLoginResult(result.data, '登入失敗');
 		} catch (error) {
-			console.error('登入錯誤:', error);
-			message.error('登入時發生錯誤，請檢查網路連接或稍後再試');
+			if (error.response?.status === 401) {
+				// 後端有回應，而且說「帳號或密碼錯誤」
+				message.error(`登入失敗：${error.response.data.message}`);
+			} else {
+				// 其他情況，例如後端沒開、網路斷了
+				console.error('登入錯誤:', error);
+				message.error('登入時發生錯誤，請檢查網路連接或稍後再試');
+			}
 		} finally {
 			setLoading(false);
 		}

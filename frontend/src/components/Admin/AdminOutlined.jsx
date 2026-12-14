@@ -40,15 +40,14 @@ function AdminOutlined() {
 
 	const handleDeleteButton = async (userId) => {
 		console.log(`嘗試刪除 ${userId}`);
-		const response = await api.post(
+		
+		try {
+			await api.delete(
 			'/api/deleteUser',
-			new URLSearchParams({ userId })
-		);
-
-		if (response.data === true) {
-			message.success('成功刪除', userId);
-		} else {
-			message.success(`刪除 ${userId}發生錯誤}`);
+			{params: { userId } });
+			message.success(`成功刪除 ${userId}`);
+		} catch {
+			message.error(`刪除 ${userId}發生錯誤`);
 		}
 	};
 

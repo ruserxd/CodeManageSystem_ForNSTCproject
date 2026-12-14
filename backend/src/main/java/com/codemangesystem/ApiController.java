@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -297,9 +298,12 @@ public class ApiController {
   public ResponseEntity<SessionResponse> login(@RequestBody LoginINFO loginINFO) {
     log.info("嘗試登入{}", loginINFO.getUserAccount());
     SessionResponse sessionResponse = userService.checkUser(loginINFO);
-    if (sessionResponse.isSuccess()) {
-      sessionResponse.setToken(jwtService.generateToken(sessionResponse.getMyUser()));
+
+    if (!sessionResponse.isSuccess()) {
+      return new ResponseEntity<>(sessionResponse, HttpStatus.UNAUTHORIZED);
     }
+
+    sessionResponse.setToken(jwtService.generateToken(sessionResponse.getMyUser()));
     return new ResponseEntity<>(sessionResponse, HttpStatus.OK);
   }
 
@@ -348,11 +352,15 @@ public class ApiController {
   /**
    * 透過 userId 刪除指定用戶（僅 ADMIN）
    */
-  @PostMapping("/deleteUser")
+  @DeleteMapping("/deleteUser")
   public ResponseEntity<Boolean> deleteUser(@RequestParam("userId") Long userId) {
     log.info("刪除 userId 為 {} 的使用者", userId);
-    Boolean deleted = userService.deleteUserById(userId);
+    boolean deleted = userService.deleteUserById(userId);
     log.info("刪除{}", (deleted) ? "成功" : "失敗");
-    return new ResponseEntity<>(deleted, HttpStatus.OK);
+
+    if (!deleted) {
+      return new ResponseEntity<>(false,  HttpStatus.NOT_FOUND);
+    }
+    return new ResponseEntity<>(true, HttpStatus.OK);
   }
 }
