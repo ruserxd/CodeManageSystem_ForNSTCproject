@@ -5,8 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * 測試直接對「已經啟動的整套服務」執行（nginx → frontend / backend → MySQL），
  * 不會自己啟動伺服器。預設打本機 compose 的 nginx（http://localhost），
- * 要測其他環境時用 E2E_BASE_URL 指定，例如：
- *   E2E_BASE_URL=http://localhost:3000 yarn test:e2e
+ * 要測其他環境時用 E2E_BASE_URL 指定（必須是會把 /api 轉給後端的位址，例如 nginx）。
+ * 注意：Vite 開發伺服器（port 3000）沒有 /api proxy，不能拿來當 E2E_BASE_URL。
  */
 export default defineConfig({
 	testDir: './e2e',

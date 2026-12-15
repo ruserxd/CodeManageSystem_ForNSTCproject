@@ -51,7 +51,9 @@ export async function clickDemoLoginButton(page, buttonName) {
 export const test = base.extend({
 	demoToken: [
 		async ({ playwright }, use, workerInfo) => {
-			const request = await playwright.request.newContext({ baseURL: workerInfo.project.use.baseURL });
+			const request = await playwright.request.newContext({
+				baseURL: workerInfo.project.use.baseURL
+			});
 			await use(await demoLogin(request));
 			await request.dispose();
 		},
@@ -100,6 +102,7 @@ export function normalizeDemoData(projects) {
 	// - authorEmail：快照會 commit 進公開 repo，不需要記錄 email
 	// 保留 diffCount（與 diffs 數量重複），用來同時守住 #179（diffCount 永遠是 0）
 	const byText = (key) => (a, b) => a[key].localeCompare(b[key]);
+	const firstSha = (method) => [...method.diffs].map((d) => d.headRevstr).sort()[0] ?? '';
 	// 後端查詢檔案、方法時沒有 ORDER BY，所以每一層都自己排序；sort 會改原陣列，先複製
 	return [...projects].sort(byText('projectName')).map((project) => ({
 		projectName: project.projectName,
@@ -108,20 +111,29 @@ export function normalizeDemoData(projects) {
 			fileName: file.fileName,
 			filePath: file.filePath,
 			// 同名方法（例如兩個檔案都有 addCar）只在各自的檔案內排序，不會互相混淆
-			methods: [...file.methods].sort(byText('methodName')).map((method) => ({
-				methodName: method.methodName,
-				diffCount: method.diffCount,
-				// 與 API 相同：新的 commit 在前；同一時間的 commit 再依 SHA 固定順序
-				diffs: [...method.diffs]
-					.sort((a, b) => b.commitTime.localeCompare(a.commitTime) || a.headRevstr.localeCompare(b.headRevstr))
-					.map((diff) => ({
-						headRevstr: diff.headRevstr,
-						commitTime: diff.commitTime,
-						author: diff.author,
-						commitMessage: diff.commitMessage,
-						diffCode: diff.diffCode
-					}))
-			}))
+			// 同一檔案內若有完全同名的方法（例如內部類別），再以最新一筆 diff 的 SHA 固定順序
+			methods: [...file.methods]
+				.sort(
+					(a, b) =>
+						a.methodName.localeCompare(b.methodName) || firstSha(a).localeCompare(firstSha(b))
+				)
+				.map((method) => ({
+					methodName: method.methodName,
+					diffCount: method.diffCount,
+					// 與 API 相同：新的 commit 在前；同一時間的 commit 再依 SHA 固定順序
+					diffs: [...method.diffs]
+						.sort(
+							(a, b) =>
+								b.commitTime.localeCompare(a.commitTime) || a.headRevstr.localeCompare(b.headRevstr)
+						)
+						.map((diff) => ({
+							headRevstr: diff.headRevstr,
+							commitTime: diff.commitTime,
+							author: diff.author,
+							commitMessage: diff.commitMessage,
+							diffCode: diff.diffCode
+						}))
+				}))
 		}))
 	}));
 }
