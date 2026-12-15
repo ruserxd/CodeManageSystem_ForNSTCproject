@@ -315,6 +315,25 @@ public class ApiControllerTest {
   }
 
   @Test
+  @DisplayName("登入失敗回傳 401，而且不發 token")
+  public void testLoginFailedReturns401() throws Exception {
+    when(userService.checkUser(any(LoginINFO.class)))
+        .thenReturn(SessionResponse.builder()
+            .success(false)
+            .message("Email or Password Wrong")
+            .build());
+
+    mockMvc.perform(post("/api/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(testLoginInfo)))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.success").value(false))
+        .andExpect(jsonPath("$.token").doesNotExist())
+        .andExpect(jsonPath("$.myUser").doesNotExist());
+    verify(jwtService, never()).generateToken(any());
+  }
+
+  @Test
   @DisplayName("測試 demo-login api：免 JWT，成功時回傳 DEMO 的 token")
   public void testDemoLoginSuccess() throws Exception {
     MyUser demoUser = MyUser.builder()
