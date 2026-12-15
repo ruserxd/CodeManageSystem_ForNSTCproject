@@ -271,8 +271,8 @@ GPU 推論留在實驗室。雲端上的 GPU 機器費用很高，而且 D3 的 
 | 1 | #43 | 重寫 backend Dockerfile（P3-01，PR #65） | 已完成 |
 | 2 | #44 | 重寫 frontend Dockerfile，nginx 提供靜態檔（P3-02，PR #72） | 已完成 |
 | 3 | #45 | compose 調整為可部署版本：named volume、只開 nginx port、GHCR 映像名稱（PR #75） | 已完成 |
-| 4 | #46 | CI：push 到 `main` 且測試通過後建置 backend、frontend 映像並推到 GHCR（P3-10） | 未完成 |
-| 5 | #47 | 實驗室 self-hosted runner 執行 `docker compose pull && docker compose up -d` 自動部署 | 未完成 |
+| 4 | #46 | CI：push 到 `main` 且測試通過後建置 backend、frontend 映像並推到 GHCR（P3-10，PR #90） | 已完成 |
+| 5 | #47 | 實驗室 self-hosted runner 執行 `docker compose pull && docker compose up -d` 自動部署（PR #96） | 已完成 |
 
 **2026-11-08 規劃審查整理的實作注意事項**（做 #46、#47 時要處理）：
 
