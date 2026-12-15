@@ -31,8 +31,12 @@ Monorepo 結構：`backend/`（Spring Boot 3.4、Java 21、Maven）、`frontend/
 yarn install
 yarn dev        # Vite 開發伺服器，port 3000
 yarn build
+yarn test:e2e   # Playwright E2E（目前只有訪客登入），對已啟動的整套服務執行，預設 http://localhost
 ```
-沒有測試或 lint 的 script。有安裝 Prettier，程式碼使用 tab 縮排。
+- 沒有單元測試或 lint 的 script。有安裝 Prettier，程式碼使用 tab 縮排。
+- E2E 測試在 `e2e/`，不會自己啟動伺服器：先 `docker-compose up`，或用 `E2E_BASE_URL` 指定位址。第一次要執行 `yarn playwright install chromium`。
+- 訪客資料的基準快照在 `e2e/__snapshots__/`，資料「應該」改變時（例如改了 `GitDiffAnalyzer`）用 `yarn test:e2e --update-snapshots` 更新，並在 PR 說明差異。
+- nginx 對 `/api/demo-login` 限速（15 次／分），測試共用一個 token；短時間內重複執行若仍遇到 429，等一分鐘再跑。
 
 ### Docker
 先在 `backend/` 執行 `./mvnw package`，再到 repo 根目錄執行 `docker-compose build && docker-compose up`（使用 `.env` 中的 `DOCKER_*` 變數）。

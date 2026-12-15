@@ -1,0 +1,185 @@
+[
+  {
+    "projectName": "CodeMangeSystem_TestData_Refactor",
+    "headRevstr": "9af12ed8569db21703ae88ae7c0195a2bfdd7517",
+    "files": [
+      {
+        "fileName": "Car.java",
+        "filePath": "src/main/java/org/Car.java",
+        "methods": [
+          {
+            "methodName": "Car(String)",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,4 +1,4 @@\n // Car 的建構子\n public Car(String name) {\n-    this.name = name;\n+    setName(name);\n }"
+              },
+              {
+                "headRevstr": "73353f76f53a9593f97c244cfea8d471e9416ae5",
+                "commitTime": "2025-06-14T17:26:58.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add: Car class with constructor and name field\n",
+                "diffCode": "@@ -1,1 +1,4 @@\n-\n+// Car 的建構子\n+public Car(String name) {\n+    this.name = name;\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "getName(): String",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "ac3b6e84c8c78767aed852de7efa62fb853e9a5d",
+                "commitTime": "2025-06-14T17:32:07.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename variables to carName and carShopName for clarity\n",
+                "diffCode": "@@ -1,4 +1,4 @@\n // 獲取 Car 的名稱\n public String getName() {\n-    return this.name;\n+    return this.carName;\n }"
+              },
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,1 +1,4 @@\n-\n+// 獲取 Car 的名稱\n+public String getName() {\n+    return this.name;\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "setName(String): void",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "ac3b6e84c8c78767aed852de7efa62fb853e9a5d",
+                "commitTime": "2025-06-14T17:32:07.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename variables to carName and carShopName for clarity\n",
+                "diffCode": "@@ -1,4 +1,4 @@\n // 設定 Car 的名稱\n public void setName(String name) {\n-    this.name = name;\n+    this.carName = name;\n }"
+              },
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,1 +1,4 @@\n-\n+// 設定 Car 的名稱\n+public void setName(String name) {\n+    this.name = name;\n+}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fileName": "CarShop.java",
+        "filePath": "src/main/java/org/CarShop.java",
+        "methods": [
+          {
+            "methodName": "addCar(Car): void",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "e434c3598c3531b42d920e100d9d77b8ac4ea5ce",
+                "commitTime": "2025-06-14T17:36:05.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add: System out to CarShop for better visibility\n",
+                "diffCode": "@@ -1,4 +1,5 @@\n // 加入 Car 到 CarShop\n public void addCar(Car car) {\n     carList.add(car);\n+    System.out.println(\"新增 \" + car.carName + \"到\" + carShopName);\n }"
+              },
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,1 +1,4 @@\n-\n+// 加入 Car 到 CarShop\n+public void addCar(Car car) {\n+    carList.add(car);\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "CarShop(String)",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "ac3b6e84c8c78767aed852de7efa62fb853e9a5d",
+                "commitTime": "2025-06-14T17:32:07.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename variables to carName and carShopName for clarity\n",
+                "diffCode": "@@ -1,5 +1,5 @@\n // Car's Shop 的建構子\n public CarShop(String name) {\n-    this.name = name;\n+    this.carShopName = name;\n     this.carList = new ArrayList<>();\n }"
+              },
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,1 +1,5 @@\n-\n+// Car's Shop 的建構子\n+public CarShop(String name) {\n+    this.name = name;\n+    this.carList = new ArrayList<>();\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "getCarList(): List<Car>",
+            "diffCount": 2,
+            "diffs": [
+              {
+                "headRevstr": "e434c3598c3531b42d920e100d9d77b8ac4ea5ce",
+                "commitTime": "2025-06-14T17:36:05.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add: System out to CarShop for better visibility\n",
+                "diffCode": "@@ -1,4 +1,9 @@\n // 獲取 Car's Shop 擁有的 Cars\n public List<Car> getCarList() {\n+    // 輸出獲得的 Car Name\n+    System.out.println(carShopName + \"有以下車款\");\n+    for (Car car : carList) {\n+        System.out.println(car.carName);\n+    }\n     return carList;\n }"
+              },
+              {
+                "headRevstr": "efb3f5ce525f43a5fa0b6ddc2225f2e2a6d03f7c",
+                "commitTime": "2025-06-14T17:29:26.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "add : CarShop class with car management\n\n- refactor Car constructor using setName()\n",
+                "diffCode": "@@ -1,1 +1,4 @@\n-\n+// 獲取 Car's Shop 擁有的 Cars\n+public List<Car> getCarList() {\n+    return carList;\n+}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fileName": "Shop.java",
+        "filePath": "src/main/java/org/Shop.java",
+        "methods": [
+          {
+            "methodName": "addCar(Car): void",
+            "diffCount": 1,
+            "diffs": [
+              {
+                "headRevstr": "9af12ed8569db21703ae88ae7c0195a2bfdd7517",
+                "commitTime": "2025-06-14T17:39:31.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename CarShop class to Shop\n",
+                "diffCode": "@@ -1,1 +1,5 @@\n-\n+// 加入 Car 到 CarShop\n+public void addCar(Car car) {\n+    carList.add(car);\n+    System.out.println(\"新增 \" + car.carName + \"到\" + carShopName);\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "getCarList(): List<Car>",
+            "diffCount": 1,
+            "diffs": [
+              {
+                "headRevstr": "9af12ed8569db21703ae88ae7c0195a2bfdd7517",
+                "commitTime": "2025-06-14T17:39:31.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename CarShop class to Shop\n",
+                "diffCode": "@@ -1,1 +1,9 @@\n-\n+// 獲取 Car's Shop 擁有的 Cars\n+public List<Car> getCarList() {\n+    // 輸出獲得的 Car Name\n+    System.out.println(carShopName + \"有以下車款\");\n+    for (Car car : carList) {\n+        System.out.println(car.carName);\n+    }\n+    return carList;\n+}"
+              }
+            ]
+          },
+          {
+            "methodName": "Shop(String)",
+            "diffCount": 1,
+            "diffs": [
+              {
+                "headRevstr": "9af12ed8569db21703ae88ae7c0195a2bfdd7517",
+                "commitTime": "2025-06-14T17:39:31.000+00:00",
+                "author": "ruserxd",
+                "commitMessage": "refactor: Rename CarShop class to Shop\n",
+                "diffCode": "@@ -1,1 +1,5 @@\n-\n+// Car's Shop 的建構子\n+public Shop(String name) {\n+    this.carShopName = name;\n+    this.carList = new ArrayList<>();\n+}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
