@@ -111,7 +111,7 @@ export function normalizeDemoData(projects) {
 			fileName: file.fileName,
 			filePath: file.filePath,
 			// 同名方法（例如兩個檔案都有 addCar）只在各自的檔案內排序，不會互相混淆
-			// 同一檔案內若有完全同名的方法（例如內部類別），再以最新一筆 diff 的 SHA 固定順序
+			// 同一檔案內若有完全同名的方法（例如內部類別），再以 diff SHA 中字典序最小者固定順序
 			methods: [...file.methods]
 				.sort(
 					(a, b) =>
