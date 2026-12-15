@@ -16,7 +16,7 @@ Monorepo 結構：`backend/`（Spring Boot 3.4、Java 21、Maven）、`frontend/
 ./mvnw test                            # 全部測試（JaCoCo 報告綁在 verify phase，要跑 ./mvnw verify 才會產生 target/site/jacoco）
 ./mvnw test -Dtest=GitDiffAnalyzerTest # 單一測試類別
 ./mvnw test -Dtest=GitDiffAnalyzerTest#methodName
-./mvnw package -DskipTests             # 產生 target/CodeManageSystem-0.0.1-SNAPSHOT.jar（Docker image 會複製這個 jar）
+./mvnw package -DskipTests             # 產生 target/CodeManageSystem-0.0.1-SNAPSHOT.jar（本機用；Docker 映像會在容器內自己建置）
 ./mvnw pmd:check                       # 依 src/main/resources/pmd/pmd-ruleset.xml 跑 PMD
 ```
 - **測試失敗會讓建置失敗。** pom 已移除 `testFailureIgnore`（#4），有測試失敗時 `mvn test` 會顯示 BUILD FAILURE。但只看 BUILD SUCCESS 仍不夠：要讀輸出中的 `Tests run / Failures / Errors` 統計，確認測試真的有跑、沒有被略過。
@@ -35,7 +35,12 @@ yarn build
 沒有測試或 lint 的 script。有安裝 Prettier，程式碼使用 tab 縮排。
 
 ### Docker
-先在 `backend/` 執行 `./mvnw package`，再到 repo 根目錄執行 `docker-compose build && docker-compose up`（使用 `.env` 中的 `DOCKER_*` 變數）。
+在 repo 根目錄執行 `docker compose up --build -d`，再開 <http://localhost>（使用 `.env` 中的 `DOCKER_*` 變數）。backend、frontend 的 Dockerfile 都是多階段建置，會在容器內跑 Maven／Yarn，不需要先在本機建置。
+- 只有 nginx 對宿主機開 port，而且只綁 `127.0.0.1:80`；`frontend`、`backend`、`db` 只在 compose 內網用 service 名稱互連。`nginx/nginx.conf` 用 volume 掛進容器，改了之後要 recreate nginx 容器，不用重 build。
+- `cloudflared` 放在 `tunnel` profile 裡，沒加 `--profile tunnel` 時不會啟動，本機用不到；它讀 `cloudflared.env`。
+- `VITE_API_URL` 是 frontend 映像的 build 參數，會寫死進 JS；部署時留空，前端改打同源的 `/api/`，由 nginx 轉給 backend。
+- 正式部署：push 到 `main` 後，`backend_test.yml` 的 `publish` job 建置 `linux/amd64` 映像並推到 GHCR（tag 為 40 碼 commit SHA 和 `latest`）；接著 `deploy.yml` 在實驗室的 self-hosted runner 上執行：先 `mysqldump` 備份，再只 pull frontend、backend，以 `-p codemanager --profile tunnel up -d --no-build` 啟動，最後跑煙霧測試。`.env` 與 `cloudflared.env` 放在主機的 `/opt/codemanager/env/`，部署時用 symlink 接進工作目錄。主機的一次性設定見 `docs/DEPLOY.md`。
+- 回退：手動觸發 `deploy.yml`，在 `images-tag` 填舊的 commit SHA；compose 的 `IMAGE_TAG` 也接受同樣的值。
 
 ## Git 慣例
 寫 commit、開 PR、合併之前，先讀 `docs/git_conventions.md`（commit／PR 格式的唯一定義）。重點：repo 只允許 squash；每個 PR 在 `main` 上只留一個 commit；合併時用 `gh pr merge --squash --subject ... --body-file ...` 自己寫訊息；subject 不放 issue 編號；只寫一行 `Co-Authored-By: Claude <noreply@anthropic.com>`；不改寫既有歷史。
