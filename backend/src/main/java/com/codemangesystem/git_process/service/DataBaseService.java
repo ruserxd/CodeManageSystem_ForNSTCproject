@@ -8,6 +8,7 @@ import com.codemangesystem.git_process.model.dto.FileStructureDTO;
 import com.codemangesystem.git_process.model.dto.MethodStructureDTO;
 import com.codemangesystem.git_process.model.dto.ProjectStructureDTO;
 import com.codemangesystem.git_process.repository.DiffInfoRepository;
+import com.codemangesystem.git_process.repository.DiffInfoRepository.MethodDiffCount;
 import com.codemangesystem.git_process.repository.FileRepository;
 import com.codemangesystem.git_process.repository.PersonalRepository;
 import com.codemangesystem.git_process.repository.ProjectRepository;
@@ -86,6 +87,11 @@ public class DataBaseService {
       });
     }
 
+    // 一次查出每個方法的 diff 數量，不載入 LAZY 的 diffInfoList
+    Map<Long, Long> diffCounts = diffInfoRepository.countDiffsByProjectId(project.getProjectId())
+        .stream()
+        .collect(Collectors.toMap(MethodDiffCount::getMethodId, MethodDiffCount::getDiffCount));
+
     log.info("獲取專案結構: {}", projectName);
 
     // 轉換為 DTO
@@ -102,7 +108,7 @@ public class DataBaseService {
                     .map(method -> MethodStructureDTO.builder()
                         .methodId(method.getMethodId())
                         .methodName(method.getMethodName())
-                        .diffCount(0)  // 因為是 LAZY，設為 0
+                        .diffCount(diffCounts.getOrDefault(method.getMethodId(), 0L).intValue())
                         .build())
                     .collect(Collectors.toList()) : Collections.emptyList())
                 .build())

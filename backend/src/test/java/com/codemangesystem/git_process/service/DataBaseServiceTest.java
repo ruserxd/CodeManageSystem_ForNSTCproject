@@ -3,9 +3,13 @@ package com.codemangesystem.git_process.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import com.codemangesystem.git_process.model.database.Files;
+import com.codemangesystem.git_process.model.database.Method;
 import com.codemangesystem.git_process.model.database.PersonalINFO;
 import com.codemangesystem.git_process.model.database.Project;
+import com.codemangesystem.git_process.model.dto.MethodStructureDTO;
 import com.codemangesystem.git_process.repository.DiffInfoRepository;
+import com.codemangesystem.git_process.repository.DiffInfoRepository.MethodDiffCount;
 import com.codemangesystem.git_process.repository.FileRepository;
 import com.codemangesystem.git_process.repository.PersonalRepository;
 import com.codemangesystem.git_process.repository.ProjectRepository;
@@ -257,6 +261,46 @@ class DataBaseServiceTest {
       // 確定
       String actual = dataBaseService.getHeadRevstr("test");
       assertEquals("testHead", actual);
+    }
+  }
+
+  @Nested
+  class getProjectStructure {
+
+    @Test
+    @DisplayName("測試 getProjectStructure() 每個方法的 diffCount 來自 count 查詢，沒有 diff 的方法為 0")
+    void diffCountFromCountQueryTest() {
+      Method withDiffs = Method.builder().methodId(100L).methodName("a()").build();
+      Method withoutDiffs = Method.builder().methodId(101L).methodName("b()").build();
+      Files file = Files.builder().filesId(10L).fileName("A.java").filePath("src/A.java").build();
+      Files fileWithMethods = Files.builder().filesId(10L)
+          .methods(List.of(withDiffs, withoutDiffs)).build();
+      Project project = Project.builder().projectId(1L).projectName("p")
+          .files(new ArrayList<>(List.of(file))).build();
+
+      Mockito.when(projectRepository.findByProjectNameWithFiles("p"))
+          .thenReturn(Optional.of(project));
+      Mockito.when(fileRepository.findByFilesIdInWithMethods(List.of(10L)))
+          .thenReturn(List.of(fileWithMethods));
+      // 先建好 mock 再放進 thenReturn，避免在 stubbing 進行中又呼叫 when（UnfinishedStubbing）
+      MethodDiffCount twoDiffs = methodDiffCount(100L, 2L);
+      Mockito.when(diffInfoRepository.countDiffsByProjectId(1L))
+          .thenReturn(List.of(twoDiffs));
+
+      List<MethodStructureDTO> methods = dataBaseService.getProjectStructure("p")
+          .getFiles().get(0).getMethods();
+
+      assertEquals(2, methods.get(0).getDiffCount());
+      assertEquals(0, methods.get(1).getDiffCount());
+      // 不可為了計數逐一載入每個方法的 DiffInfo（N+1）
+      Mockito.verify(diffInfoRepository, Mockito.never()).findByMethodId(Mockito.any());
+    }
+
+    private MethodDiffCount methodDiffCount(Long methodId, Long diffCount) {
+      MethodDiffCount count = Mockito.mock(MethodDiffCount.class);
+      Mockito.when(count.getMethodId()).thenReturn(methodId);
+      Mockito.when(count.getDiffCount()).thenReturn(diffCount);
+      return count;
     }
   }
 }
